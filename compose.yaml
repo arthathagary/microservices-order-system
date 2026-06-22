@@ -1,0 +1,51 @@
+name: microservices-order-system
+
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - PRODUCT_SERVICE_URL=http://product-service:3001
+      - ORDER_SERVICE_URL=http://order-service:3002
+    depends_on:
+      - product-service
+      - order-service
+
+  product-service:
+    build: ./product-service
+    ports:
+      - "3001:3001"
+    environment:
+      - MONGO_URI=mongodb://product-db:27017/products
+    depends_on:
+      - product-db
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "3002:3002"
+    environment:
+      - MONGO_URI=mongodb://order-db:27017/orders
+      - PRODUCT_SERVICE_URL=http://product-service:3001
+    depends_on:
+      - product-db
+      - order-db
+
+  product-db:
+    image: mongo:8.0
+    ports:
+      - "27018:27017"
+    volumes:
+      - product-data:/data/db
+
+  order-db:
+    image: mongo:8.0
+    ports:
+      - "27019:27017"
+    volumes:
+      - order-data:/data/db
+
+volumes:
+  product-data:
+  order-data:
